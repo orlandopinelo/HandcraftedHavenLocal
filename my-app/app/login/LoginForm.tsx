@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { login } from "./actions";
+import { login } from "../lib/actions";
+import Link    from "next/link";
 
 export function LoginForm() {
   const [state, loginAction] = useActionState(login, undefined);
@@ -26,7 +27,7 @@ export function LoginForm() {
             name="email" 
             type="email"
             placeholder="you@example.com" 
-            className="w-full mt-1 px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+            className="w-full mt-1 px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-black placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
           />
           {state?.errors?.email && <p className="text-xs text-red-500 mt-1">{state.errors.email}</p>}
         </div>
@@ -39,13 +40,22 @@ export function LoginForm() {
             name="password"
             type="password"
             placeholder="••••••••"
-            className="w-full mt-1 px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+            className="w-full mt-1 px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-black placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
           />
           {state?.errors?.password && <p className="text-xs text-red-500 mt-1">{state.errors.password}</p>}
         </div>
       </div>
 
       <SubmitButton />
+
+      <p className="text-center text-sm text-slate-600">
+  Don't have an account?{" "}
+  <Link href="/signup" className="text-blue-600 font-semibold hover:underline">
+    Sign up
+  </Link>
+</p>
+
+      
     </form>
   );
 }
@@ -57,9 +67,12 @@ function SubmitButton() {
     <button 
       disabled={pending} 
       type="submit"
-      className="rounded-full bg-neutral-900 px-5 py-2 text-sm font-semibold text-white hover:bg-neutral-800"
+      className="rounded-full bg-gradient-to-r from-cyan-500 to-teal-500 text-white px-5 py-2 hover:to-teal-600 transition-all shadow-md cursor-pointer"
     >
       {pending ? "Authenticating..." : "Login"}
     </button>
+
+    
   );
+  
 }

@@ -3,21 +3,28 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
-import { useEffect, useState } from 'react'; // Importing useState and useEffect for authentication state management which will be implemented later
+import { logout } from '../app/lib/actions'; 
 
-export default function Navbar() {
+export default function Navbar({ isAuthenticated, role,firstName,lastName }: { isAuthenticated: boolean; role?: string; firstName?: string; lastName?: string;}) {
+  const initials = firstName && lastName 
+    ? `${firstName[0]}${lastName[0]}`.toUpperCase() 
+    : 'U'; // Default to 'U' if names are missing
+  
+    // Determine the correct path
+   const dashboardHref = role === 'seller' 
+    ? '/dashboard/sellerdashboard' 
+    : '/dashboard/userdashboard';
     const pathname = usePathname();
 
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-    useEffect(() => {
-        const token = localStorage.getItem('token');
-        setIsAuthenticated(!!token); // Simple check for token presence
-    }, []);
+    
+    const handleLogout = async () => {
+        await logout();
+      
+    };
 
     const links = [
         { name: 'Discover', href: '/discover' },
-        { name: 'Artisans', href: '/artisans' },
+        { name: 'Artisans', href: '/sellers' },
         { name: 'Workshops', href: '/workshops' },
         { name: 'About', href: '/about' },
     ];
@@ -81,41 +88,47 @@ export default function Navbar() {
 
             {/* User actions */}
             <div className="flex justify-center items-center gap-4">
-                {!isAuthenticated ? (
-                    <Link
-                        href="/login"
-                        className="flex items-center gap-2 text-slate-700 hover:text-cyan-600 hover:bg-slate-100 transition-colors px-4 py-2 rounded-lg cursor-pointer"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="lucide lucide-log-in"
-                        >
-                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-                            <polyline points="10 17 15 12 10 7" />
-                            <line x1="15" x2="3" y1="12" y2="12" />
-                        </svg>
+                
+                {isAuthenticated ? (
+                     <div className="flex items-center gap-4">
+                     {/* Dashboard Link */}
+                     <Link href={dashboardHref} className="text-slate-600 hover:text-teal-600 font-medium text-sm">
+                      Dashboard
+                     </Link>
 
-                        <span className="hidden sm:inline">
-                            Sign In
-                        </span>
-                    </Link>
-                ) : (
-                    <Link
-                        href="/profile"
-                        className="flex items-center gap-2 text-slate-700 hover:text-cyan-600 hover:bg-slate-100 transition-colors px-4 py-2 rounded-lg cursor-pointer"
-                    >
-                        <span className="text-xl">👤 Profile</span>
-                    </Link>
+                    {/* Avatar + Logout Button */}
+                    <div className="flex items-center gap-3 border-l pl-4 border-slate-200">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-r from-cyan-500 to-teal-500 flex items-center justify-center text-white font-bold text-xs shadow-sm">
+                        {initials}
+                        </div> 
+ 
+
+
+                <button   
+                    onClick={handleLogout}
+                    className="flex items-center gap-2 text-slate-700 hover:text-red-600 transition-colors px-4 py-2 rounded-lg cursor-pointer"
+                >
+                    {/* Log Out Icon */}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" x2="9" y1="12" y2="12" />
+                    </svg>
+                    Logout
+                </button>
+                </div>
+                </div>
+) : (
+                <Link href="/login" className="flex items-center gap-2 text-slate-700 hover:text-cyan-600 hover:bg-slate-100 transition-colors px-4 py-2 rounded-lg cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                    <polyline points="10 17 15 12 10 7" />
+                    <line x1="15" x2="3" y1="12" y2="12" />
+                    </svg>
+                    Sign In
+                </Link>
                 )}
-
+                
                 <Link
                     href="/cart"
                     className="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-teal-500 text-white px-4 py-2 rounded-lg hover:from-cyan-600 hover:to-teal-600 transition-all shadow-md cursor-pointer"
